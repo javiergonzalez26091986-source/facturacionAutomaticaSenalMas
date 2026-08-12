@@ -4,6 +4,7 @@ from datetime import datetime
 import pytz
 import io
 import base64
+import zipfile
 
 # Configuración de la página
 st.set_page_config(
@@ -144,22 +145,21 @@ except Exception:
     st.title("Generador de Facturación en Bloque SIIGO 🚀")
     st.warning("No se encontró la imagen 'logoSenalMas.jpeg'. Verifica el nombre en Github.")
 
-st.markdown("<p style='text-align: center;'>Sube la lista de clientes para generar automáticamente el archivo de movimiento contable (Modelo General - 8 Secuencias).</p>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center;'>Sube la lista de clientes para generar automáticamente el archivo de movimiento contable (Modelo General - Lotes Automáticos).</p>", unsafe_allow_html=True)
 
 # --- 1. FUNCIÓN DE RUBROS (8 SECUENCIAS DEL MODELO GENERAL) ---
 def calcular_rubros(total, nombre_cliente):
     # Cálculos matemáticos precisos normalizados al 100% exacto del valor ingresado
     val_tv = round(total * 0.1875, 2)
-    val_iva = round(val_tv * 0.19, 2) # Garantiza que el IVA sea exactamente el 19% del rubro TV
+    val_iva = round(val_tv * 0.19, 2)
     val_internet = round(total * 0.0776875, 2)
     
-    # Se calcula equipos por diferencia para asegurar un cuadre perfecto y evitar rechazos por centavos
+    # Se calcula equipos por diferencia para asegurar un cuadre perfecto
     val_equipos = round(total - val_tv - val_iva - val_internet, 2)
     
     # El valor de la cuenta por cobrar es la suma exacta de los componentes
     val_clientes = round(val_internet + val_equipos + val_tv + val_iva, 2) 
     
-    # 8 Filas requeridas por la plantilla (Ingresos, CxC, Impuestos e Inventarios)
     rubros = [
         # 1. Ingreso Internet
         {"cuenta": "4145700100", "dc": "C", "linea": "1", "grupo": "1", "producto": "1001", "descripcion": "INTERNET HOGAR", "valor": val_internet, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
@@ -266,8 +266,6 @@ if archivo_clientes is not None:
             st.info(f"Procesando {len(df_a_facturar)} clientes (Activos y Suspendidos).")
             
             if st.button("Generar Archivo SIIGO"):
-                filas_siigo = []
-                # Configuración de zona horaria de Colombia
                 zona_colombia = pytz.timezone('America/Bogota')
                 hoy = datetime.now(zona_colombia)
                 errores = [] 
@@ -275,123 +273,158 @@ if archivo_clientes is not None:
                 barra_progreso = st.progress(0)
                 total_clientes = len(df_a_facturar)
                 
-                for index, (i, row) in enumerate(df_a_facturar.iterrows()):
-                    nit_cliente = row['Servicio']
-                    estado_cliente = row['Estado']
-                    
-                    try:
-                        if pd.isna(row['Valor']):
-                            raise ValueError("Celda vacía")
-                            
-                        valor_celda = str(row['Valor']).replace('$', '').replace(',', '').strip()
-                        precio_plan = float(valor_celda)
-                        
-                        if precio_plan <= 0:
-                            raise ValueError("Valor cero o negativo")
-                        
-                        desglose = calcular_rubros(precio_plan, "CLIENTES")
-                        
-                        secuencia = 1
-                        for item in desglose:
-                            # 1. Llenamos con vacíos primero
-                            fila = {col: "" for col in COLUMNAS_SIIGO}
-                            
-                            # 2. Inyectamos los 0 exigidos por el Modelo General (EXCEPTO los campos de Cruce)
-                            for col in [
-                                "SUCURSAL", "CÓDIGO DEL MOTIVO DE DEVOLUCIÓN", 
-                                "VALOR DEL CARGO 1 DE LA SECUENCIA", "VALOR DEL CARGO 2 DE LA SECUENCIA",
-                                "VALOR DEL DESCUENTO 1 DE LA SECUENCIA", "VALOR DEL DESCUENTO 2 DE LA SECUENCIA",
-                                "VALOR DEL DESCUENTO 3 DE LA SECUENCIA", 
-                                "NÚMERO DE FACTURA ELECTRÓNICA A DEBITAR/ACREDITAR",
-                                "AÑO FECHA DE ORDEN DE ENTREGA", "MES FECHA DE ORDEN DE ENTREGA", "DÍA FECHA DE ORDEN DE ENTREGA",
-                                "AÑO FECHA DE ORDEN DE ENTREGA2", "MES FECHA DE ORDEN DE ENTREGA2", "DÍA FECHA DE ORDEN DE ENTREGA2",
-                                "AÑO FECHA DE ORDEN DE ENTREGA3", "MES FECHA DE ORDEN DE ENTREGA3", "DÍA FECHA DE ORDEN DE ENTREGA3",
-                                "AÑO FECHA DE ORDEN DE ENTREGA4", "MES FECHA DE ORDEN DE ENTREGA4", "DÍA FECHA DE ORDEN DE ENTREGA4",
-                                "AÑO FECHA DE ORDEN DE ENTREGA5", "MES FECHA DE ORDEN DE ENTREGA5", "DÍA FECHA DE ORDEN DE ENTREGA5",
-                                "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
-                                "VALOR DE IVA DE LA SECUENCIA", "BASE PARA CUENTAS MARCADAS COMO RETEIVA", 
-                                "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA",
-                                "CÓDIGO DE LA UBICACIÓN", "CANTIDAD DOS",
-                                "CANTIDAD DE FACTOR DE CONVERSIÓN", "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN"
-                            ]:
-                                fila[col] = 0
-                                
-                            # 3. Asignaciones estrictas
-                            fila["TIPO DE COMPROBANTE (OBLIGATORIO)"] = "F"
-                            fila["CÓDIGO COMPROBANTE  (OBLIGATORIO)"] = "11" 
-                            fila["NÚMERO DE DOCUMENTO"] = "" 
-                            
-                            fila["CUENTA CONTABLE   (OBLIGATORIO)"] = item["CUENTA CONTABLE   (OBLIGATORIO)"]
-                            fila["DÉBITO O CRÉDITO (OBLIGATORIO)"] = item["DÉBITO O CRÉDITO (OBLIGATORIO)"]
-                            fila["VALOR DE LA SECUENCIA   (OBLIGATORIO)"] = item["VALOR DE LA SECUENCIA   (OBLIGATORIO)"]
-                            
-                            fila["AÑO DEL DOCUMENTO"] = hoy.year
-                            fila["MES DEL DOCUMENTO"] = hoy.month
-                            fila["DÍA DEL DOCUMENTO"] = hoy.day
-                            fila["CÓDIGO DEL VENDEDOR"] = 1
-                            fila["CÓDIGO DE LA CIUDAD"] = 349 
-                            
-                            fila["SECUENCIA"] = secuencia
-                            fila["CENTRO DE COSTO"] = item["CENTRO DE COSTO"]
-                            fila["SUBCENTRO DE COSTO"] = item["SUBCENTRO DE COSTO"]
-                            fila["CÓDIGO DE LA ZONA"] = item["CÓDIGO DE LA ZONA"]
-                            fila["NIT"] = nit_cliente
-                            
-                            fila["COMPROBANTE ANULADO"] = "N"
-                            fila["DESCRIPCIÓN DE LA SECUENCIA"] = item["DESCRIPCIÓN DE LA SECUENCIA"]
-                            fila["NÚMERO DE CHEQUE"] = item["NÚMERO DE CHEQUE"]
-                            fila["FORMA DE PAGO"] = item["FORMA DE PAGO"]
-                            
-                            fila["FECHA ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%Y%m%d")
-                            fila["HORA DE ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%H%M%S")
-                            
-                            fila["PORCENTAJE DEL IVA DE LA SECUENCIA"] = item["PORCENTAJE DEL IVA DE LA SECUENCIA"]
-                            fila["SECUENCIA GRAVADA O EXCENTA"] = item["SECUENCIA GRAVADA O EXCENTA"]
-                            
-                            fila["LÍNEA PRODUCTO"] = item["LÍNEA PRODUCTO"]
-                            fila["GRUPO PRODUCTO"] = item["GRUPO PRODUCTO"]
-                            fila["CÓDIGO PRODUCTO"] = item["CÓDIGO PRODUCTO"]
-                            
-                            fila["CANTIDAD"] = item["CANTIDAD"]
-                            fila["CÓDIGO DE LA BODEGA"] = item["CÓDIGO DE LA BODEGA"]
-                            
-                            filas_siigo.append(fila)
-                            secuencia += 1
-                            
-                    except Exception as e:
-                        errores.append(f"NIT {nit_cliente} (Estado: {estado_cliente}) - Valor inválido o vacío: '{row['Valor']}'")
-                    
-                    barra_progreso.progress((index + 1) / total_clientes)
+                # --- NUEVA LÓGICA DE LOTES (CHUNKS) ---
+                LIMITE_FACTURAS = 800
+                archivos_generados = [] # Lista para almacenar tuplas (nombre_archivo, buffer)
                 
+                # Dividir el dataframe de clientes en lotes de máximo 800
+                lotes_clientes = [df_a_facturar.iloc[i:i + LIMITE_FACTURAS] for i in range(0, total_clientes, LIMITE_FACTURAS)]
+                clientes_procesados = 0
+                
+                # Iterar sobre cada lote generado
+                for indice_lote, lote in enumerate(lotes_clientes):
+                    filas_siigo = []
+                    
+                    for index, row in lote.iterrows():
+                        nit_cliente = row['Servicio']
+                        estado_cliente = row['Estado']
+                        
+                        try:
+                            if pd.isna(row['Valor']):
+                                raise ValueError("Celda vacía")
+                                
+                            valor_celda = str(row['Valor']).replace('$', '').replace(',', '').strip()
+                            precio_plan = float(valor_celda)
+                            
+                            if precio_plan <= 0:
+                                raise ValueError("Valor cero o negativo")
+                            
+                            desglose = calcular_rubros(precio_plan, "CLIENTES")
+                            
+                            secuencia = 1
+                            for item in desglose:
+                                fila = {col: "" for col in COLUMNAS_SIIGO}
+                                
+                                for col in [
+                                    "SUCURSAL", "CÓDIGO DEL MOTIVO DE DEVOLUCIÓN", 
+                                    "VALOR DEL CARGO 1 DE LA SECUENCIA", "VALOR DEL CARGO 2 DE LA SECUENCIA",
+                                    "VALOR DEL DESCUENTO 1 DE LA SECUENCIA", "VALOR DEL DESCUENTO 2 DE LA SECUENCIA",
+                                    "VALOR DEL DESCUENTO 3 DE LA SECUENCIA", 
+                                    "NÚMERO DE FACTURA ELECTRÓNICA A DEBITAR/ACREDITAR",
+                                    "AÑO FECHA DE ORDEN DE ENTREGA", "MES FECHA DE ORDEN DE ENTREGA", "DÍA FECHA DE ORDEN DE ENTREGA",
+                                    "AÑO FECHA DE ORDEN DE ENTREGA2", "MES FECHA DE ORDEN DE ENTREGA2", "DÍA FECHA DE ORDEN DE ENTREGA2",
+                                    "AÑO FECHA DE ORDEN DE ENTREGA3", "MES FECHA DE ORDEN DE ENTREGA3", "DÍA FECHA DE ORDEN DE ENTREGA3",
+                                    "AÑO FECHA DE ORDEN DE ENTREGA4", "MES FECHA DE ORDEN DE ENTREGA4", "DÍA FECHA DE ORDEN DE ENTREGA4",
+                                    "AÑO FECHA DE ORDEN DE ENTREGA5", "MES FECHA DE ORDEN DE ENTREGA5", "DÍA FECHA DE ORDEN DE ENTREGA5",
+                                    "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
+                                    "VALOR DE IVA DE LA SECUENCIA", "BASE PARA CUENTAS MARCADAS COMO RETEIVA", 
+                                    "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA",
+                                    "CÓDIGO DE LA UBICACIÓN", "CANTIDAD DOS",
+                                    "CANTIDAD DE FACTOR DE CONVERSIÓN", "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN"
+                                ]:
+                                    fila[col] = 0
+                                    
+                                fila["TIPO DE COMPROBANTE (OBLIGATORIO)"] = "F"
+                                fila["CÓDIGO COMPROBANTE  (OBLIGATORIO)"] = "11" 
+                                fila["NÚMERO DE DOCUMENTO"] = "" 
+                                
+                                fila["CUENTA CONTABLE   (OBLIGATORIO)"] = item["CUENTA CONTABLE   (OBLIGATORIO)"]
+                                fila["DÉBITO O CRÉDITO (OBLIGATORIO)"] = item["DÉBITO O CRÉDITO (OBLIGATORIO)"]
+                                fila["VALOR DE LA SECUENCIA   (OBLIGATORIO)"] = item["VALOR DE LA SECUENCIA   (OBLIGATORIO)"]
+                                
+                                fila["AÑO DEL DOCUMENTO"] = hoy.year
+                                fila["MES DEL DOCUMENTO"] = hoy.month
+                                fila["DÍA DEL DOCUMENTO"] = hoy.day
+                                fila["CÓDIGO DEL VENDEDOR"] = 1
+                                fila["CÓDIGO DE LA CIUDAD"] = 349 
+                                
+                                fila["SECUENCIA"] = secuencia
+                                fila["CENTRO DE COSTO"] = item["CENTRO DE COSTO"]
+                                fila["SUBCENTRO DE COSTO"] = item["SUBCENTRO DE COSTO"]
+                                fila["CÓDIGO DE LA ZONA"] = item["CÓDIGO DE LA ZONA"]
+                                fila["NIT"] = nit_cliente
+                                
+                                fila["COMPROBANTE ANULADO"] = "N"
+                                fila["DESCRIPCIÓN DE LA SECUENCIA"] = item["DESCRIPCIÓN DE LA SECUENCIA"]
+                                fila["NÚMERO DE CHEQUE"] = item["NÚMERO DE CHEQUE"]
+                                fila["FORMA DE PAGO"] = item["FORMA DE PAGO"]
+                                
+                                fila["FECHA ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%Y%m%d")
+                                fila["HORA DE ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%H%M%S")
+                                
+                                fila["PORCENTAJE DEL IVA DE LA SECUENCIA"] = item["PORCENTAJE DEL IVA DE LA SECUENCIA"]
+                                fila["SECUENCIA GRAVADA O EXCENTA"] = item["SECUENCIA GRAVADA O EXCENTA"]
+                                
+                                fila["LÍNEA PRODUCTO"] = item["LÍNEA PRODUCTO"]
+                                fila["GRUPO PRODUCTO"] = item["GRUPO PRODUCTO"]
+                                fila["CÓDIGO PRODUCTO"] = item["CÓDIGO PRODUCTO"]
+                                
+                                fila["CANTIDAD"] = item["CANTIDAD"]
+                                fila["CÓDIGO DE LA BODEGA"] = item["CÓDIGO DE LA BODEGA"]
+                                
+                                filas_siigo.append(fila)
+                                secuencia += 1
+                                
+                        except Exception as e:
+                            errores.append(f"NIT {nit_cliente} (Estado: {estado_cliente}) - Valor inválido o vacío: '{row['Valor']}'")
+                        
+                        clientes_procesados += 1
+                        barra_progreso.progress(clientes_procesados / total_clientes)
+                    
+                    # Al finalizar el lote, si hay datos, creamos su respectivo archivo Excel
+                    if filas_siigo:
+                        df_siigo = pd.DataFrame(filas_siigo, columns=COLUMNAS_SIIGO)
+                        excel_buffer = io.BytesIO()
+                        with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
+                            df_siigo.to_excel(writer, index=False, sheet_name='Movimiento', startrow=4)
+                            
+                            workbook = writer.book
+                            worksheet = writer.sheets['Movimiento']
+                            
+                            worksheet.write(0, 0, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.")
+                            worksheet.write(1, 0, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL")
+                            worksheet.write(2, 0, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}")
+                            
+                        nombre_archivo = f"Plantilla_General_SIIGO_{hoy.strftime('%Y%m%d')}_Parte{indice_lote + 1}.xlsx"
+                        archivos_generados.append((nombre_archivo, excel_buffer))
+                
+                # Notificación de errores de carga
                 if errores:
                     st.warning(f"⚠️ Se omitieron {len(errores)} clientes por no tener un 'Valor' válido:")
                     with st.expander("Ver detalle de clientes omitidos"):
                         for err in errores:
                             st.write(err)
                 
-                if filas_siigo:
-                    df_siigo = pd.DataFrame(filas_siigo, columns=COLUMNAS_SIIGO)
-                    
-                    st.success("¡Archivo generado con éxito en el formato exacto de SIIGO!")
-                    
-                    buffer = io.BytesIO()
-                    with pd.ExcelWriter(buffer, engine='xlsxwriter') as writer:
-                        df_siigo.to_excel(writer, index=False, sheet_name='Movimiento', startrow=4)
+                # --- GESTIÓN DE DESCARGAS MULTIPLES O INDIVIDUALES ---
+                if archivos_generados:
+                    if len(archivos_generados) == 1:
+                        # Si los clientes fueron 800 o menos, solo hay 1 archivo y lo descarga como Excel directo
+                        st.success("¡Archivo generado con éxito en el formato exacto de SIIGO!")
+                        nombre, buffer = archivos_generados[0]
                         
-                        workbook = writer.book
-                        worksheet = writer.sheets['Movimiento']
+                        st.download_button(
+                            label="📥 Descargar Archivo SIIGO (Modelo General)",
+                            data=buffer.getvalue(),
+                            file_name=nombre,
+                            mime="application/vnd.ms-excel",
+                            type="primary"
+                        )
+                    else:
+                        # Si hay múltiples archivos, los comprime en un ZIP para fácil descarga
+                        st.success(f"¡Archivos generados con éxito! Debido al límite de {LIMITE_FACTURAS} facturas por carga, se generaron {len(archivos_generados)} archivos empaquetados en un archivo .ZIP.")
                         
-                        worksheet.write(0, 0, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.")
-                        worksheet.write(1, 0, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL")
-                        worksheet.write(2, 0, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}")
-                    
-                    st.download_button(
-                        label="📥 Descargar Archivo SIIGO (Modelo General)",
-                        data=buffer.getvalue(),
-                        file_name=f"Plantilla_General_SIIGO_{hoy.strftime('%Y%m%d')}.xlsx",
-                        mime="application/vnd.ms-excel",
-                        type="primary"
-                    )
+                        zip_buffer = io.BytesIO()
+                        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+                            for nombre_archivo, excel_buffer in archivos_generados:
+                                zip_file.writestr(nombre_archivo, excel_buffer.getvalue())
+                        
+                        st.download_button(
+                            label="📥 Descargar Lotes SIIGO (Archivo ZIP)",
+                            data=zip_buffer.getvalue(),
+                            file_name=f"Lotes_SIIGO_{hoy.strftime('%Y%m%d')}.zip",
+                            mime="application/zip",
+                            type="primary"
+                        )
                 else:
                     st.error("No se generó ninguna factura. Verifica los valores en tu archivo Excel.")
                     
