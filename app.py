@@ -149,15 +149,12 @@ st.markdown("<p style='text-align: center;'>Sube la lista de clientes para gener
 
 # --- 1. FUNCIÓN DE RUBROS (8 SECUENCIAS DEL MODELO GENERAL) ---
 def calcular_rubros(total, nombre_cliente):
-    # Cálculos matemáticos precisos normalizados al 100% exacto del valor ingresado
     val_tv = round(total * 0.1875, 2)
     val_iva = round(val_tv * 0.19, 2)
     val_internet = round(total * 0.0776875, 2)
     
-    # Se calcula equipos por diferencia para asegurar un cuadre perfecto
     val_equipos = round(total - val_tv - val_iva - val_internet, 2)
     
-    # El valor de la cuenta por cobrar es la suma exacta de los componentes
     val_clientes = round(val_internet + val_equipos + val_tv + val_iva, 2) 
     
     rubros = [
@@ -193,7 +190,7 @@ def calcular_rubros(total, nombre_cliente):
         })
     return resultados
 
-# --- 2. COLUMNAS EXACTAS (91 Campos del Modelo General) ---
+# --- 2. COLUMNAS EXACTAS (AHORA 92 CAMPOS TRAS LA ACTUALIZACIÓN SIIGO) ---
 COLUMNAS_SIIGO = [
     "TIPO DE COMPROBANTE (OBLIGATORIO)", "CÓDIGO COMPROBANTE  (OBLIGATORIO)", "NÚMERO DE DOCUMENTO",
     "CUENTA CONTABLE   (OBLIGATORIO)", "DÉBITO O CRÉDITO (OBLIGATORIO)", "VALOR DE LA SECUENCIA   (OBLIGATORIO)",
@@ -216,6 +213,7 @@ COLUMNAS_SIIGO = [
     "AÑO FECHA DE ORDEN DE ENTREGA5", "MES FECHA DE ORDEN DE ENTREGA5", "DÍA FECHA DE ORDEN DE ENTREGA5",
     "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
     "AÑO EXPEDICIÓN FACTURA", "MES EXPEDICIÓN FACTURA", "DÍA EXPEDICIÓN FACTURA", "RUTA DOCUMENTO",
+    "CUCON - CÓDIGO ÚNICO DE CONTRATO", # --- COLUMNA NUEVA AGREGADA AQUÍ ---
     "PORCENTAJE DEL IVA DE LA SECUENCIA", "VALOR DE IVA DE LA SECUENCIA", "BASE DE RETENCIÓN",
     "BASE PARA CUENTAS MARCADAS COMO RETEIVA", "SECUENCIA GRAVADA O EXCENTA", "PORCENTAJE AIU",
     "BASE IVA AIU", "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA", "IVA COMO MAYOR VALOR DE LA COMPRA",
@@ -258,7 +256,6 @@ if archivo_clientes is not None:
                 barra_progreso = st.progress(0)
                 total_clientes = len(df_a_facturar)
                 
-                # --- NUEVA LÓGICA DE LOTES POR FILAS ---
                 LIMITE_FILAS = 800
                 archivos_generados = [] 
                 filas_siigo = []
@@ -280,11 +277,7 @@ if archivo_clientes is not None:
                         
                         desglose = calcular_rubros(precio_plan, "CLIENTES")
                         
-                        # --- VALIDACIÓN DE CORTE DE LOTE INTELIGENTE ---
-                        # Verificamos si al agregar las secuencias de ESTE cliente nos pasaremos de 800 filas.
-                        # Si es así, cerramos el lote actual y abrimos uno nuevo ANTES de procesar al cliente.
                         if len(filas_siigo) + len(desglose) > LIMITE_FILAS:
-                            # 1. Guardamos el lote que ya está lleno
                             df_siigo = pd.DataFrame(filas_siigo, columns=COLUMNAS_SIIGO)
                             excel_buffer = io.BytesIO()
                             with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
@@ -298,11 +291,9 @@ if archivo_clientes is not None:
                             nombre_archivo = f"Plantilla_General_SIIGO_{hoy.strftime('%Y%m%d')}_Parte{lote_actual}.xlsx"
                             archivos_generados.append((nombre_archivo, excel_buffer))
                             
-                            # 2. Vaciamos la lista para arrancar el siguiente lote con el cliente actual
                             filas_siigo = []
                             lote_actual += 1
                         
-                        # --- AGREGAMOS LAS SECUENCIAS DEL CLIENTE A LA LISTA ---
                         secuencia = 1
                         for item in desglose:
                             fila = {col: "" for col in COLUMNAS_SIIGO}
@@ -354,6 +345,12 @@ if archivo_clientes is not None:
                             fila["FECHA ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%Y%m%d")
                             fila["HORA DE ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%H%M%S")
                             
+                            # --- LÓGICA DE LA NUEVA COLUMNA CUCON ---
+                            if secuencia == 1:
+                                fila["CUCON - CÓDIGO ÚNICO DE CONTRATO"] = 0
+                            else:
+                                fila["CUCON - CÓDIGO ÚNICO DE CONTRATO"] = ""
+                                
                             fila["PORCENTAJE DEL IVA DE LA SECUENCIA"] = item["PORCENTAJE DEL IVA DE LA SECUENCIA"]
                             fila["SECUENCIA GRAVADA O EXCENTA"] = item["SECUENCIA GRAVADA O EXCENTA"]
                             
@@ -372,8 +369,6 @@ if archivo_clientes is not None:
                     
                     barra_progreso.progress((index + 1) / total_clientes)
                 
-                # --- GUARDAR EL ÚLTIMO LOTE RESIDUAL ---
-                # Si el bucle termina y quedaron filas sin guardar en la lista, las guardamos
                 if filas_siigo:
                     df_siigo = pd.DataFrame(filas_siigo, columns=COLUMNAS_SIIGO)
                     excel_buffer = io.BytesIO()
@@ -388,17 +383,14 @@ if archivo_clientes is not None:
                     nombre_archivo = f"Plantilla_General_SIIGO_{hoy.strftime('%Y%m%d')}_Parte{lote_actual}.xlsx"
                     archivos_generados.append((nombre_archivo, excel_buffer))
 
-                # Notificación de errores de carga
                 if errores:
                     st.warning(f"⚠️ Se omitieron {len(errores)} clientes por no tener un 'Valor' válido:")
                     with st.expander("Ver detalle de clientes omitidos"):
                         for err in errores:
                             st.write(err)
                 
-                # --- GESTIÓN DE DESCARGAS ---
                 if archivos_generados:
                     if len(archivos_generados) == 1:
-                        # Si no superó el límite, entrega el Excel directo
                         st.success("¡Archivo generado con éxito en el formato exacto de SIIGO!")
                         nombre, buffer = archivos_generados[0]
                         
@@ -410,7 +402,6 @@ if archivo_clientes is not None:
                             type="primary"
                         )
                     else:
-                        # Si generó lotes, empaqueta en ZIP
                         st.success(f"¡Archivos generados con éxito! Se respetó el límite de {LIMITE_FILAS} filas por archivo. Se generaron {len(archivos_generados)} archivos empaquetados en un archivo .ZIP.")
                         
                         zip_buffer = io.BytesIO()
