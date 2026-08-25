@@ -99,14 +99,14 @@ def calcular_rubros(total, nombre_cliente):
         })
     return resultados
 
-# --- FUNCIÓN MAESTRA: APLICA FORMATO Y CELDAS COMBINADAS (IDENTICAS AL ORIGINAL) ---
+# --- FUNCIÓN MAESTRA: APLICA FORMATO Y CELDAS COMBINADAS ---
 def guardar_excel_formateado(df_datos, hoy):
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine='xlsxwriter') as writer:
         workbook = writer.book
         worksheet = workbook.add_worksheet('Movimiento')
         
-        # 1. Definición de estilos idénticos al original
+        # 1. Definición de estilos
         color_azul_siigo = '#99CCFF' 
         
         formato_titulo1 = workbook.add_format({
@@ -117,9 +117,6 @@ def guardar_excel_formateado(df_datos, hoy):
             'font_name': 'Verdana', 'font_size': 18, 'bold': True,
             'bg_color': color_azul_siigo, 'border': 1, 'align': 'left', 'valign': 'vcenter'
         })
-        formato_fila_vacia = workbook.add_format({
-            'bg_color': color_azul_siigo, 'border': 1
-        })
         formato_cabecera = workbook.add_format({
             'font_name': 'Verdana', 'font_size': 10, 'bold': True,
             'bg_color': color_azul_siigo, 'border': 1, 'font_color': 'black', 'valign': 'vcenter'
@@ -128,15 +125,12 @@ def guardar_excel_formateado(df_datos, hoy):
             'font_name': 'Verdana', 'font_size': 10, 'border': 1
         })
 
+        # 2. Inyectar textos superiores COMBINANDO CELDAS con el fondo azul y sus bordes
         ultima_col = len(df_datos.columns) - 1 # Índice 98 para 99 columnas
         
-        # 2. Inyectar textos superiores COMBINANDO CELDAS con el fondo azul y sus bordes (A1:CU1, A2:CU2, etc.)
         worksheet.merge_range(0, 0, 0, ultima_col, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.", formato_titulo1)
         worksheet.merge_range(1, 0, 1, ultima_col, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL", formato_titulo2)
-        worksheet.merge_range(2, 0, 2, ultima_col, f"De :  AGO 24/2026   A :  AGO 24/2026", formato_titulo1)
-        
-        # Fila 4 en blanco pero con el formato azul combinado
-        worksheet.merge_range(3, 0, 3, ultima_col, "", formato_fila_vacia)
+        worksheet.merge_range(2, 0, 2, ultima_col, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}", formato_titulo1)
 
         # 3. Escribir las cabeceras (Fila 5)
         for col_num, column_title in enumerate(df_datos.columns):
@@ -147,8 +141,6 @@ def guardar_excel_formateado(df_datos, hoy):
         worksheet.set_row(0, 16)
         worksheet.set_row(1, 26) # Más espacio para la letra tamaño 18
         worksheet.set_row(2, 16)
-        worksheet.set_row(3, 16) # Fila 4 vacía
-        worksheet.set_row(4, 16) # Fila de cabeceras
 
         # 5. Volcar los datos matemáticos
         for row_num, row_data in enumerate(df_datos.values):
