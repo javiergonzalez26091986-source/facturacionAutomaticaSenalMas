@@ -17,112 +17,34 @@ st.set_page_config(
 # --- ESTILOS CSS BLINDADOS CONTRA EL MODO OSCURO ---
 st.markdown("""
     <style>
-        /* ATAQUE A LAS VARIABLES GLOBALES DE STREAMLIT */
         :root {
             --text-color: #00233c !important;
             --background-color: #ffffff !important;
             --secondary-background-color: #f4f6f9 !important;
         }
-
-        /* 1. Ocultar Header superior, menú de hamburguesa, botón Deploy y Footer */
         [data-testid="stHeader"] {visibility: hidden !important; display: none !important;}
         [data-testid="stToolbar"] {visibility: hidden !important; display: none !important;}
         [data-testid="stDecoration"] {visibility: hidden !important; display: none !important;}
         footer {visibility: hidden !important; display: none !important;}
         #MainMenu {visibility: hidden !important; display: none !important;}
-
-        /* 2. Forzar fondo completamente blanco para toda la web app */
         .stApp, .main { background-color: #ffffff !important; } 
         .block-container { padding-top: 2rem; padding-bottom: 2rem; }
-        
-        /* 3. Textos principales en el azul corporativo original para legibilidad */
-        h1, h1 *, div[data-testid="stMarkdownContainer"] h1 { 
-            color: #00233c !important; 
-            text-align: center !important;
-            font-size: 2.2rem !important; 
-            margin-top: 0 !important; 
-            font-weight: 700 !important; 
-        }
-        
-        h3, h3 *, div[data-testid="stMarkdownContainer"] h3 { 
-            color: #00a896 !important; 
-            text-align: center !important;
-            font-size: 1.1rem !important; 
-            font-weight: 600 !important; 
-            margin-bottom: 2.5rem !important; 
-        }
-        
-        /* Etiquetas y descripciones generales */
-        label, label p, div[data-testid="stWidgetLabel"] p, p, .stMarkdown p { 
-            color: #00233c !important; 
-            font-weight: 600 !important;
-        }
-
-        /* 4. Subidor de archivos (área donde se arrastra) blindado */
-        [data-testid="stFileUploaderDropzone"] {
-            background-color: #f4f6f9 !important;
-            border: 2px dashed #00a896 !important;
-            border-radius: 8px !important;
-        }
-        [data-testid="stFileUploaderDropzone"] * {
-            color: #00233c !important;
-            -webkit-text-fill-color: #00233c !important;
-        }
-        [data-testid="stFileUploader"] button {
-            background-color: #ffffff !important;
-            color: #00233c !important;
-            border: 1px solid #00a896 !important;
-        }
-        [data-testid="stFileUploader"] button svg {
-            fill: #00233c !important;
-        }
-        
-        /* RECUADRO DEL ARCHIVO CARGADO: Blindaje total */
-        [data-testid="stUploadedFile"] {
-            background-color: #f4f6f9 !important;
-            border: 1px solid #00a896 !important;
-            border-radius: 8px !important;
-            box-shadow: none !important;
-        }
-        [data-testid="stUploadedFile"] * {
-            color: #00233c !important;
-            -webkit-text-fill-color: #00233c !important;
-            background-color: transparent !important; /* Quita fondos negros ocultos */
-        }
-        [data-testid="stUploadedFile"] svg {
-            fill: #00233c !important;
-        }
-
-        /* 5. Botones generales (Generar, Descargar) */
-        div[data-testid="stFormSubmitButton"] button, 
-        .stButton button, 
-        .stDownloadButton button,
-        div[data-testid="stDownloadButton"] button {
-            background-color: #00a896 !important; color: #ffffff !important; border-radius: 8px !important;
-            font-weight: 700 !important; font-size: 1.1rem !important; border: none !important;
-            padding: 0.7rem 2rem !important; width: 100% !important; box-shadow: 0 4px 10px rgba(0,168,150,0.3) !important;
-        }
-        .stButton button:hover, .stDownloadButton button:hover, div[data-testid="stDownloadButton"] button:hover { 
-            background-color: #02c3b1 !important; box-shadow: 0 6px 15px rgba(2,195,177,0.5) !important; 
-        }
-        .stButton button *, .stDownloadButton button * {
-            color: #ffffff !important;
-            -webkit-text-fill-color: #ffffff !important;
-        }
-        
-        /* 6. Evitar fondo oscuro en la tabla de datos previsualizada */
+        h1, h1 *, div[data-testid="stMarkdownContainer"] h1 { color: #00233c !important; text-align: center !important; font-size: 2.2rem !important; margin-top: 0 !important; font-weight: 700 !important; }
+        h3, h3 *, div[data-testid="stMarkdownContainer"] h3 { color: #00a896 !important; text-align: center !important; font-size: 1.1rem !important; font-weight: 600 !important; margin-bottom: 2.5rem !important; }
+        label, label p, div[data-testid="stWidgetLabel"] p, p, .stMarkdown p { color: #00233c !important; font-weight: 600 !important; }
+        [data-testid="stFileUploaderDropzone"] { background-color: #f4f6f9 !important; border: 2px dashed #00a896 !important; border-radius: 8px !important; }
+        [data-testid="stFileUploaderDropzone"] * { color: #00233c !important; -webkit-text-fill-color: #00233c !important; }
+        [data-testid="stFileUploader"] button { background-color: #ffffff !important; color: #00233c !important; border: 1px solid #00a896 !important; }
+        [data-testid="stFileUploader"] button svg { fill: #00233c !important; }
+        [data-testid="stUploadedFile"] { background-color: #f4f6f9 !important; border: 1px solid #00a896 !important; border-radius: 8px !important; box-shadow: none !important; }
+        [data-testid="stUploadedFile"] * { color: #00233c !important; -webkit-text-fill-color: #00233c !important; background-color: transparent !important; }
+        [data-testid="stUploadedFile"] svg { fill: #00233c !important; }
+        div[data-testid="stFormSubmitButton"] button, .stButton button, .stDownloadButton button, div[data-testid="stDownloadButton"] button { background-color: #00a896 !important; color: #ffffff !important; border-radius: 8px !important; font-weight: 700 !important; font-size: 1.1rem !important; border: none !important; padding: 0.7rem 2rem !important; width: 100% !important; box-shadow: 0 4px 10px rgba(0,168,150,0.3) !important; }
+        .stButton button:hover, .stDownloadButton button:hover, div[data-testid="stDownloadButton"] button:hover { background-color: #02c3b1 !important; box-shadow: 0 6px 15px rgba(2,195,177,0.5) !important; }
+        .stButton button *, .stDownloadButton button * { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
         .stDataFrame { background-color: transparent !important; }
-        
-        /* 7. Expansores (Expanders) */
-        [data-testid="stExpander"] {
-            background-color: #f4f6f9 !important;
-            border: 1px solid #00a896 !important;
-            border-radius: 8px !important;
-        }
-        [data-testid="stExpander"] * {
-            color: #00233c !important;
-        }
-        
+        [data-testid="stExpander"] { background-color: #f4f6f9 !important; border: 1px solid #00a896 !important; border-radius: 8px !important; }
+        [data-testid="stExpander"] * { color: #00233c !important; }
         .stMarkdown hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, #00a896, transparent); margin-top: 3rem; }
     </style>
     """, unsafe_allow_html=True)
@@ -143,18 +65,14 @@ try:
     )
 except Exception:
     st.title("Generador de Facturación en Bloque SIIGO 🚀")
-    st.warning("No se encontró la imagen 'logoSenalMas.jpeg'. Verifica el nombre en Github.")
 
-st.markdown("<p style='text-align: center;'>Sube la lista de clientes para generar automáticamente el archivo de movimiento contable (Lotes Inteligentes de 800 Filas).</p>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center;'>Sube la lista de clientes para generar automáticamente el archivo de movimiento contable (Diseño y Formato Nativo SIIGO).</p>", unsafe_allow_html=True)
 
-# --- 1. FUNCIÓN DE RUBROS (8 SECUENCIAS DEL MODELO GENERAL) ---
 def calcular_rubros(total, nombre_cliente):
     val_tv = round(total * 0.1875, 2)
     val_iva = round(val_tv * 0.19, 2)
     val_internet = round(total * 0.0776875, 2)
-    
     val_equipos = round(total - val_tv - val_iva - val_internet, 2)
-    
     val_clientes = round(val_internet + val_equipos + val_tv + val_iva, 2) 
     
     rubros = [
@@ -171,26 +89,55 @@ def calcular_rubros(total, nombre_cliente):
     resultados = []
     for r in rubros:
         resultados.append({
-            "CUENTA CONTABLE   (OBLIGATORIO)": r["cuenta"],
-            "DÉBITO O CRÉDITO (OBLIGATORIO)": r["dc"],
-            "LÍNEA PRODUCTO": r["linea"],
-            "GRUPO PRODUCTO": r["grupo"],
-            "CÓDIGO PRODUCTO": r["producto"],
-            "DESCRIPCIÓN DE LA SECUENCIA": r["descripcion"],
-            "VALOR DE LA SECUENCIA   (OBLIGATORIO)": r["valor"],
-            "CENTRO DE COSTO": r["cc"],
-            "SUBCENTRO DE COSTO": r["scc"],
-            "CÓDIGO DE LA ZONA": r["zona"],
-            "SECUENCIA GRAVADA O EXCENTA": r["gravada"],
-            "FORMA DE PAGO": r["forma_pago"],
-            "PORCENTAJE DEL IVA DE LA SECUENCIA": r["iva"],
-            "NÚMERO DE CHEQUE": r["base_cheque"],
-            "CANTIDAD": r["cant"],
-            "CÓDIGO DE LA BODEGA": r["bodega"]
+            "CUENTA CONTABLE   (OBLIGATORIO)": r["cuenta"], "DÉBITO O CRÉDITO (OBLIGATORIO)": r["dc"],
+            "LÍNEA PRODUCTO": r["linea"], "GRUPO PRODUCTO": r["grupo"], "CÓDIGO PRODUCTO": r["producto"],
+            "DESCRIPCIÓN DE LA SECUENCIA": r["descripcion"], "VALOR DE LA SECUENCIA   (OBLIGATORIO)": r["valor"],
+            "CENTRO DE COSTO": r["cc"], "SUBCENTRO DE COSTO": r["scc"], "CÓDIGO DE LA ZONA": r["zona"],
+            "SECUENCIA GRAVADA O EXCENTA": r["gravada"], "FORMA DE PAGO": r["forma_pago"],
+            "PORCENTAJE DEL IVA DE LA SECUENCIA": r["iva"], "NÚMERO DE CHEQUE": r["base_cheque"],
+            "CANTIDAD": r["cant"], "CÓDIGO DE LA BODEGA": r["bodega"]
         })
     return resultados
 
-# --- 2. COLUMNAS EXACTAS (AHORA 92 CAMPOS TRAS LA ACTUALIZACIÓN SIIGO) ---
+# --- FUNCIÓN MAESTRA: APLICA LOS FORMATOS Y COLORES DE SIIGO DESDE PYTHON ---
+def guardar_excel_formateado(df_datos, hoy):
+    buffer = io.BytesIO()
+    # Usamos el motor xlsxwriter que nos da control total sobre la parte visual
+    with pd.ExcelWriter(buffer, engine='xlsxwriter') as writer:
+        workbook = writer.book
+        worksheet = workbook.add_worksheet('Movimiento')
+        
+        # 1. Definición de estilos idénticos a los que evalúa SIIGO
+        formato_titulo1 = workbook.add_format({'font_name': 'Verdana', 'font_size': 10, 'bold': True})
+        formato_titulo2 = workbook.add_format({'font_name': 'Verdana', 'font_size': 18, 'bold': True})
+        formato_cabecera = workbook.add_format({
+            'font_name': 'Verdana', 'font_size': 10, 'bold': True,
+            'bg_color': '#99CCFF', # Color Azul claro de la plantilla original
+            'border': 1, 'font_color': 'black'
+        })
+        formato_datos = workbook.add_format({
+            'font_name': 'Verdana', 'font_size': 10, 'border': 1
+        })
+
+        # 2. Inyectar los textos superiores obligatorios
+        worksheet.write(0, 0, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.", formato_titulo1)
+        worksheet.write(1, 0, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL", formato_titulo2)
+        worksheet.write(2, 0, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}", formato_titulo1)
+
+        # 3. Escribir las cabeceras (Fila 5) pintadas con el formato azul claro
+        for col_num, column_title in enumerate(df_datos.columns):
+            worksheet.write(4, col_num, column_title, formato_cabecera)
+            
+        # 4. Ajustar el ancho de todas las columnas (estética y legibilidad)
+        worksheet.set_column(0, len(df_datos.columns)-1, 15)
+        
+        # 5. Volcar los datos matemáticos, aplicando automáticamente borde a cada celda
+        for row_num, row_data in enumerate(df_datos.values):
+            worksheet.write_row(row_num + 5, 0, row_data, formato_datos)
+            
+    return buffer
+
+# --- COLUMNAS EXACTAS (99 CAMPOS - ACTUALIZACIÓN RECIENTE SIIGO) ---
 COLUMNAS_SIIGO = [
     "TIPO DE COMPROBANTE (OBLIGATORIO)", "CÓDIGO COMPROBANTE  (OBLIGATORIO)", "NÚMERO DE DOCUMENTO",
     "CUENTA CONTABLE   (OBLIGATORIO)", "DÉBITO O CRÉDITO (OBLIGATORIO)", "VALOR DE LA SECUENCIA   (OBLIGATORIO)",
@@ -213,15 +160,17 @@ COLUMNAS_SIIGO = [
     "AÑO FECHA DE ORDEN DE ENTREGA5", "MES FECHA DE ORDEN DE ENTREGA5", "DÍA FECHA DE ORDEN DE ENTREGA5",
     "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
     "AÑO EXPEDICIÓN FACTURA", "MES EXPEDICIÓN FACTURA", "DÍA EXPEDICIÓN FACTURA", "RUTA DOCUMENTO",
-    "CUCON - CÓDIGO ÚNICO DE CONTRATO", # --- COLUMNA NUEVA AGREGADA AQUÍ ---
+    "CUCON - CÓDIGO ÚNICO DE CONTRATO",
     "PORCENTAJE DEL IVA DE LA SECUENCIA", "VALOR DE IVA DE LA SECUENCIA", "BASE DE RETENCIÓN",
     "BASE PARA CUENTAS MARCADAS COMO RETEIVA", "SECUENCIA GRAVADA O EXCENTA", "PORCENTAJE AIU",
     "BASE IVA AIU", "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA", "IVA COMO MAYOR VALOR DE LA COMPRA",
     "LÍNEA PRODUCTO", "GRUPO PRODUCTO", "CÓDIGO PRODUCTO", "CANTIDAD", "CANTIDAD DOS",
     "CÓDIGO DE LA BODEGA", "CÓDIGO DE LA UBICACIÓN", "CANTIDAD DE FACTOR DE CONVERSIÓN",
-    "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN", "TIPO Y COMPROBANTE CRUCE",
-    "NÚMERO DE DOCUMENTO CRUCE", "NÚMERO DE VENCIMIENTO", "AÑO VENCIMIENTO DE DOCUMENTO CRUCE",
-    "MES VENCIMIENTO DE DOCUMENTO CRUCE", "DÍA VENCIMIENTO DE DOCUMENTO CRUCE"
+    "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN", 
+    "TIPO DOCUMENTO DE PEDIDO", "CÓDIGO COMPROBANTE DE PEDIDO", "NÚMERO DE COMPROBANTE PEDIDO", "SECUENCIA DE PEDIDO",
+    "TIPO Y COMPROBANTE CRUCE", "NÚMERO DE DOCUMENTO CRUCE", "NÚMERO DE VENCIMIENTO",
+    "AÑO VENCIMIENTO DE DOCUMENTO CRUCE", "MES VENCIMIENTO DE DOCUMENTO CRUCE", "DÍA VENCIMIENTO DE DOCUMENTO CRUCE",
+    "CONCEPTO FACTURACION EN BLOQUE", "DATOS ESTABLEC. (L=LOCAL O=OFICINA)", "NÚMERO ESTABLECIMIENTO"
 ]
 
 archivo_clientes = st.file_uploader("Sube el archivo 'Lista de Clientes - SEÑAL MÁS.xlsx' o CSV", type=['xlsx', 'csv'])
@@ -235,7 +184,6 @@ if archivo_clientes is not None:
         
         df_clientes = df_clientes.dropna(axis=1, how='all')
         df_clientes.columns = df_clientes.columns.str.strip()
-        
         st.success("Archivo cargado correctamente.")
         
         columnas_requeridas = ['Estado', 'Servicio', 'Valor']
@@ -248,7 +196,7 @@ if archivo_clientes is not None:
             
             st.info(f"Procesando {len(df_a_facturar)} clientes (Activos y Suspendidos).")
             
-            if st.button("Generar Archivo SIIGO"):
+            if st.button("Generar Archivo SIIGO (Con Formato Nativo)"):
                 zona_colombia = pytz.timezone('America/Bogota')
                 hoy = datetime.now(zona_colombia)
                 errores = [] 
@@ -279,16 +227,8 @@ if archivo_clientes is not None:
                         
                         if len(filas_siigo) + len(desglose) > LIMITE_FILAS:
                             df_siigo = pd.DataFrame(filas_siigo, columns=COLUMNAS_SIIGO)
-                            excel_buffer = io.BytesIO()
-                            with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-                                df_siigo.to_excel(writer, index=False, sheet_name='Movimiento', startrow=4)
-                                workbook = writer.book
-                                worksheet = writer.sheets['Movimiento']
-                                worksheet.write(0, 0, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.")
-                                worksheet.write(1, 0, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL")
-                                worksheet.write(2, 0, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}")
-                                
-                            nombre_archivo = f"Plantilla_General_SIIGO_{hoy.strftime('%Y%m%d')}_Parte{lote_actual}.xlsx"
+                            excel_buffer = guardar_excel_formateado(df_siigo, hoy)
+                            nombre_archivo = f"Plantilla_SIIGO_Lista_{hoy.strftime('%Y%m%d')}_Parte{lote_actual}.xlsx"
                             archivos_generados.append((nombre_archivo, excel_buffer))
                             
                             filas_siigo = []
@@ -303,7 +243,6 @@ if archivo_clientes is not None:
                                 "VALOR DEL CARGO 1 DE LA SECUENCIA", "VALOR DEL CARGO 2 DE LA SECUENCIA",
                                 "VALOR DEL DESCUENTO 1 DE LA SECUENCIA", "VALOR DEL DESCUENTO 2 DE LA SECUENCIA",
                                 "VALOR DEL DESCUENTO 3 DE LA SECUENCIA", 
-                                "NÚMERO DE FACTURA ELECTRÓNICA A DEBITAR/ACREDITAR",
                                 "AÑO FECHA DE ORDEN DE ENTREGA", "MES FECHA DE ORDEN DE ENTREGA", "DÍA FECHA DE ORDEN DE ENTREGA",
                                 "AÑO FECHA DE ORDEN DE ENTREGA2", "MES FECHA DE ORDEN DE ENTREGA2", "DÍA FECHA DE ORDEN DE ENTREGA2",
                                 "AÑO FECHA DE ORDEN DE ENTREGA3", "MES FECHA DE ORDEN DE ENTREGA3", "DÍA FECHA DE ORDEN DE ENTREGA3",
@@ -311,9 +250,9 @@ if archivo_clientes is not None:
                                 "AÑO FECHA DE ORDEN DE ENTREGA5", "MES FECHA DE ORDEN DE ENTREGA5", "DÍA FECHA DE ORDEN DE ENTREGA5",
                                 "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
                                 "VALOR DE IVA DE LA SECUENCIA", "BASE PARA CUENTAS MARCADAS COMO RETEIVA", 
-                                "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA",
-                                "CÓDIGO DE LA UBICACIÓN", "CANTIDAD DOS",
-                                "CANTIDAD DE FACTOR DE CONVERSIÓN", "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN"
+                                "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA", "CÓDIGO DE LA UBICACIÓN", "CANTIDAD DOS",
+                                "CANTIDAD DE FACTOR DE CONVERSIÓN", "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN",
+                                "NÚMERO DE VENCIMIENTO", "AÑO VENCIMIENTO DE DOCUMENTO CRUCE", "MES VENCIMIENTO DE DOCUMENTO CRUCE", "DÍA VENCIMIENTO DE DOCUMENTO CRUCE"
                             ]:
                                 fila[col] = 0
                                 
@@ -345,11 +284,23 @@ if archivo_clientes is not None:
                             fila["FECHA ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%Y%m%d")
                             fila["HORA DE ACTUALIZACIÓN DEL DOCUMENTO"] = hoy.strftime("%H%M%S")
                             
-                            # --- LÓGICA DE LA NUEVA COLUMNA CUCON ---
+                            # --- LÓGICA DE LA COLUMNA CUCON ---
                             if secuencia == 1:
                                 fila["CUCON - CÓDIGO ÚNICO DE CONTRATO"] = 0
                             else:
                                 fila["CUCON - CÓDIGO ÚNICO DE CONTRATO"] = ""
+                                
+                            # --- LÓGICA DE CRUCE PARA LA CUENTA 1305050100 ---
+                            if item["CUENTA CONTABLE   (OBLIGATORIO)"] == "1305050100":
+                                fila["TIPO Y COMPROBANTE CRUCE"] = "F-011"
+                                fila["NÚMERO DE DOCUMENTO CRUCE"] = hoy.strftime("%d%m%Y")
+                                fila["NÚMERO DE VENCIMIENTO"] = 1
+                                fila["AÑO VENCIMIENTO DE DOCUMENTO CRUCE"] = hoy.year
+                                fila["MES VENCIMIENTO DE DOCUMENTO CRUCE"] = hoy.month
+                                fila["DÍA VENCIMIENTO DE DOCUMENTO CRUCE"] = hoy.day
+                            else:
+                                fila["TIPO Y COMPROBANTE CRUCE"] = ""
+                                fila["NÚMERO DE DOCUMENTO CRUCE"] = ""
                                 
                             fila["PORCENTAJE DEL IVA DE LA SECUENCIA"] = item["PORCENTAJE DEL IVA DE LA SECUENCIA"]
                             fila["SECUENCIA GRAVADA O EXCENTA"] = item["SECUENCIA GRAVADA O EXCENTA"]
@@ -371,16 +322,8 @@ if archivo_clientes is not None:
                 
                 if filas_siigo:
                     df_siigo = pd.DataFrame(filas_siigo, columns=COLUMNAS_SIIGO)
-                    excel_buffer = io.BytesIO()
-                    with pd.ExcelWriter(excel_buffer, engine='xlsxwriter') as writer:
-                        df_siigo.to_excel(writer, index=False, sheet_name='Movimiento', startrow=4)
-                        workbook = writer.book
-                        worksheet = writer.sheets['Movimiento']
-                        worksheet.write(0, 0, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.")
-                        worksheet.write(1, 0, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL")
-                        worksheet.write(2, 0, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}")
-                        
-                    nombre_archivo = f"Plantilla_General_SIIGO_{hoy.strftime('%Y%m%d')}_Parte{lote_actual}.xlsx"
+                    excel_buffer = guardar_excel_formateado(df_siigo, hoy)
+                    nombre_archivo = f"Plantilla_SIIGO_Lista_{hoy.strftime('%Y%m%d')}_Parte{lote_actual}.xlsx"
                     archivos_generados.append((nombre_archivo, excel_buffer))
 
                 if errores:
@@ -391,30 +334,22 @@ if archivo_clientes is not None:
                 
                 if archivos_generados:
                     if len(archivos_generados) == 1:
-                        st.success("¡Archivo generado con éxito en el formato exacto de SIIGO!")
+                        st.success("¡Archivo generado con éxito! El Excel ya cuenta con los colores, bordes y fuentes listos para SIIGO.")
                         nombre, buffer = archivos_generados[0]
-                        
                         st.download_button(
-                            label="📥 Descargar Archivo SIIGO (Modelo General)",
-                            data=buffer.getvalue(),
-                            file_name=nombre,
-                            mime="application/vnd.ms-excel",
-                            type="primary"
+                            label="📥 Descargar Archivo SIIGO (Listo para Subir)", data=buffer.getvalue(),
+                            file_name=nombre, mime="application/vnd.ms-excel", type="primary"
                         )
                     else:
-                        st.success(f"¡Archivos generados con éxito! Se respetó el límite de {LIMITE_FILAS} filas por archivo. Se generaron {len(archivos_generados)} archivos empaquetados en un archivo .ZIP.")
-                        
+                        st.success(f"¡Archivos generados con éxito! Se generaron {len(archivos_generados)} archivos empaquetados, todos maquetados con colores listos para SIIGO.")
                         zip_buffer = io.BytesIO()
                         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
                             for nombre_archivo, excel_buffer in archivos_generados:
                                 zip_file.writestr(nombre_archivo, excel_buffer.getvalue())
-                        
                         st.download_button(
-                            label="📥 Descargar Lotes SIIGO (Archivo ZIP)",
-                            data=zip_buffer.getvalue(),
-                            file_name=f"Lotes_SIIGO_Max_{LIMITE_FILAS}_Filas_{hoy.strftime('%Y%m%d')}.zip",
-                            mime="application/zip",
-                            type="primary"
+                            label="📥 Descargar Lotes SIIGO (Archivo ZIP)", data=zip_buffer.getvalue(),
+                            file_name=f"Lotes_SIIGO_Listos_Max_{LIMITE_FILAS}_Filas_{hoy.strftime('%Y%m%d')}.zip",
+                            mime="application/zip", type="primary"
                         )
                 else:
                     st.error("No se generó ninguna factura. Verifica los valores en tu archivo Excel.")
