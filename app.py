@@ -99,39 +99,50 @@ def calcular_rubros(total, nombre_cliente):
         })
     return resultados
 
-# --- FUNCIÓN MAESTRA: APLICA LOS FORMATOS Y COLORES DE SIIGO DESDE PYTHON ---
+# --- FUNCIÓN MAESTRA: APLICA FORMATO Y CELDAS COMBINADAS ---
 def guardar_excel_formateado(df_datos, hoy):
     buffer = io.BytesIO()
-    # Usamos el motor xlsxwriter que nos da control total sobre la parte visual
     with pd.ExcelWriter(buffer, engine='xlsxwriter') as writer:
         workbook = writer.book
         worksheet = workbook.add_worksheet('Movimiento')
         
-        # 1. Definición de estilos idénticos a los que evalúa SIIGO
-        formato_titulo1 = workbook.add_format({'font_name': 'Verdana', 'font_size': 10, 'bold': True})
-        formato_titulo2 = workbook.add_format({'font_name': 'Verdana', 'font_size': 18, 'bold': True})
+        # 1. Definición de estilos
+        color_azul_siigo = '#99CCFF' 
+        
+        formato_titulo1 = workbook.add_format({
+            'font_name': 'Verdana', 'font_size': 10, 'bold': True,
+            'bg_color': color_azul_siigo, 'border': 1, 'align': 'left', 'valign': 'vcenter'
+        })
+        formato_titulo2 = workbook.add_format({
+            'font_name': 'Verdana', 'font_size': 18, 'bold': True,
+            'bg_color': color_azul_siigo, 'border': 1, 'align': 'left', 'valign': 'vcenter'
+        })
         formato_cabecera = workbook.add_format({
             'font_name': 'Verdana', 'font_size': 10, 'bold': True,
-            'bg_color': '#99CCFF', # Color Azul claro de la plantilla original
-            'border': 1, 'font_color': 'black'
+            'bg_color': color_azul_siigo, 'border': 1, 'font_color': 'black', 'valign': 'vcenter'
         })
         formato_datos = workbook.add_format({
             'font_name': 'Verdana', 'font_size': 10, 'border': 1
         })
 
-        # 2. Inyectar los textos superiores obligatorios
-        worksheet.write(0, 0, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.", formato_titulo1)
-        worksheet.write(1, 0, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL", formato_titulo2)
-        worksheet.write(2, 0, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}", formato_titulo1)
+        # 2. Inyectar textos superiores COMBINANDO CELDAS con el fondo azul y sus bordes
+        ultima_col = len(df_datos.columns) - 1 # Índice 98 para 99 columnas
+        
+        worksheet.merge_range(0, 0, 0, ultima_col, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.", formato_titulo1)
+        worksheet.merge_range(1, 0, 1, ultima_col, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL", formato_titulo2)
+        worksheet.merge_range(2, 0, 2, ultima_col, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}", formato_titulo1)
 
-        # 3. Escribir las cabeceras (Fila 5) pintadas con el formato azul claro
+        # 3. Escribir las cabeceras (Fila 5)
         for col_num, column_title in enumerate(df_datos.columns):
             worksheet.write(4, col_num, column_title, formato_cabecera)
             
-        # 4. Ajustar el ancho de todas las columnas (estética y legibilidad)
-        worksheet.set_column(0, len(df_datos.columns)-1, 15)
-        
-        # 5. Volcar los datos matemáticos, aplicando automáticamente borde a cada celda
+        # 4. Ajustar estéticamente el ancho de columnas y alto de las filas combinadas
+        worksheet.set_column(0, ultima_col, 15)
+        worksheet.set_row(0, 16)
+        worksheet.set_row(1, 26) # Más espacio para la letra tamaño 18
+        worksheet.set_row(2, 16)
+
+        # 5. Volcar los datos matemáticos
         for row_num, row_data in enumerate(df_datos.values):
             worksheet.write_row(row_num + 5, 0, row_data, formato_datos)
             
@@ -334,14 +345,14 @@ if archivo_clientes is not None:
                 
                 if archivos_generados:
                     if len(archivos_generados) == 1:
-                        st.success("¡Archivo generado con éxito! El Excel ya cuenta con los colores, bordes y fuentes listos para SIIGO.")
+                        st.success("¡Archivo generado con éxito! El Excel ya cuenta con los colores, bordes, celdas combinadas y fuentes listos para SIIGO.")
                         nombre, buffer = archivos_generados[0]
                         st.download_button(
                             label="📥 Descargar Archivo SIIGO (Listo para Subir)", data=buffer.getvalue(),
                             file_name=nombre, mime="application/vnd.ms-excel", type="primary"
                         )
                     else:
-                        st.success(f"¡Archivos generados con éxito! Se generaron {len(archivos_generados)} archivos empaquetados, todos maquetados con colores listos para SIIGO.")
+                        st.success(f"¡Archivos generados con éxito! Se generaron {len(archivos_generados)} archivos empaquetados, todos maquetados con celdas combinadas y colores listos para SIIGO.")
                         zip_buffer = io.BytesIO()
                         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
                             for nombre_archivo, excel_buffer in archivos_generados:
