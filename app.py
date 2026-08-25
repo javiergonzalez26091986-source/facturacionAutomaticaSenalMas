@@ -104,7 +104,7 @@ def guardar_excel_formateado(df_datos, hoy):
     buffer = io.BytesIO()
     with pd.ExcelWriter(buffer, engine='xlsxwriter') as writer:
         workbook = writer.book
-        worksheet = workbook.add_worksheet('Movimiento')
+        worksheet = workbook.add_worksheet('Hoja1')
         
         # 1. Definición de estilos
         color_azul_siigo = '#99CCFF' 
