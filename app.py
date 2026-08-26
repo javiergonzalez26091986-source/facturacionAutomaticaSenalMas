@@ -75,15 +75,16 @@ def calcular_rubros(total, nombre_cliente):
     val_equipos = round(total - val_tv - val_iva - val_internet, 2)
     val_clientes = round(val_internet + val_equipos + val_tv + val_iva, 2) 
     
+    # AJUSTE DIAN: Porcentaje y valor de IVA en la cuenta de TV, y Base en Número de Cheque en la cuenta de IVA.
     rubros = [
-        {"cuenta": "4145700100", "dc": "C", "linea": "1", "grupo": "1", "producto": "1001", "descripcion": "INTERNET HOGAR", "valor": val_internet, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
-        {"cuenta": "4145700200", "dc": "C", "linea": "1", "grupo": "2", "producto": "2001", "descripcion": "CONCESION DE EQUIPOS", "valor": val_equipos, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
-        {"cuenta": "4145950100", "dc": "C", "linea": "1", "grupo": "4", "producto": "4001", "descripcion": "TELEVISION SUBCONTRATADA", "valor": val_tv, "cc": 1, "scc": 0, "zona": 1, "iva": 19, "gravada": "S", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
-        {"cuenta": "1305050100", "dc": "D", "linea": "", "grupo": "", "producto": "", "descripcion": nombre_cliente, "valor": val_clientes, "cc": 0, "scc": 0, "zona": 0, "iva": 0, "gravada": "", "base_cheque": 0, "cant": 0, "bodega": 0, "forma_pago": 1},
-        {"cuenta": "2408050100", "dc": "C", "linea": "", "grupo": "", "producto": "", "descripcion": nombre_cliente, "valor": val_iva, "cc": 0, "scc": 0, "zona": 0, "iva": 0, "gravada": "", "base_cheque": val_tv, "cant": 0, "bodega": 0, "forma_pago": 0},
-        {"cuenta": "1435010100", "dc": "C", "linea": "1", "grupo": "1", "producto": "1001", "descripcion": "INTERNET HOGAR", "valor": 0, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "gravada": "N", "base_cheque": val_internet, "cant": 1, "bodega": 1, "forma_pago": 0},
-        {"cuenta": "1435010100", "dc": "C", "linea": "1", "grupo": "2", "producto": "2001", "descripcion": "CONCESION DE EQUIPOS", "valor": 0, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "gravada": "N", "base_cheque": val_equipos, "cant": 1, "bodega": 1, "forma_pago": 0},
-        {"cuenta": "1435010100", "dc": "C", "linea": "1", "grupo": "4", "producto": "4001", "descripcion": "TELEVISION SUBCONTRATADA", "valor": 0, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "gravada": "N", "base_cheque": val_tv, "cant": 1, "bodega": 1, "forma_pago": 0}
+        {"cuenta": "4145700100", "dc": "C", "linea": "1", "grupo": "1", "producto": "1001", "descripcion": "INTERNET HOGAR", "valor": val_internet, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "val_iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
+        {"cuenta": "4145700200", "dc": "C", "linea": "1", "grupo": "2", "producto": "2001", "descripcion": "CONCESION DE EQUIPOS", "valor": val_equipos, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "val_iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
+        {"cuenta": "4145950100", "dc": "C", "linea": "1", "grupo": "4", "producto": "4001", "descripcion": "TELEVISION SUBCONTRATADA", "valor": val_tv, "cc": 1, "scc": 0, "zona": 1, "iva": 19, "val_iva": val_iva, "gravada": "S", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
+        {"cuenta": "1305050100", "dc": "D", "linea": "", "grupo": "", "producto": "", "descripcion": nombre_cliente, "valor": val_clientes, "cc": 0, "scc": 0, "zona": 0, "iva": 0, "val_iva": 0, "gravada": "", "base_cheque": 0, "cant": 0, "bodega": 0, "forma_pago": 1},
+        {"cuenta": "2408050100", "dc": "C", "linea": "", "grupo": "", "producto": "", "descripcion": nombre_cliente, "valor": val_iva, "cc": 0, "scc": 0, "zona": 0, "iva": 0, "val_iva": 0, "gravada": "", "base_cheque": val_tv, "cant": 0, "bodega": 0, "forma_pago": 0},
+        {"cuenta": "1435010100", "dc": "C", "linea": "1", "grupo": "1", "producto": "1001", "descripcion": "INTERNET HOGAR", "valor": 0, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "val_iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
+        {"cuenta": "1435010100", "dc": "C", "linea": "1", "grupo": "2", "producto": "2001", "descripcion": "CONCESION DE EQUIPOS", "valor": 0, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "val_iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0},
+        {"cuenta": "1435010100", "dc": "C", "linea": "1", "grupo": "4", "producto": "4001", "descripcion": "TELEVISION SUBCONTRATADA", "valor": 0, "cc": 0, "scc": 0, "zona": 1, "iva": 0, "val_iva": 0, "gravada": "N", "base_cheque": 0, "cant": 1, "bodega": 1, "forma_pago": 0}
     ]
     
     resultados = []
@@ -94,7 +95,7 @@ def calcular_rubros(total, nombre_cliente):
             "DESCRIPCIÓN DE LA SECUENCIA": r["descripcion"], "VALOR DE LA SECUENCIA   (OBLIGATORIO)": r["valor"],
             "CENTRO DE COSTO": r["cc"], "SUBCENTRO DE COSTO": r["scc"], "CÓDIGO DE LA ZONA": r["zona"],
             "SECUENCIA GRAVADA O EXCENTA": r["gravada"], "FORMA DE PAGO": r["forma_pago"],
-            "PORCENTAJE DEL IVA DE LA SECUENCIA": r["iva"], "NÚMERO DE CHEQUE": r["base_cheque"],
+            "PORCENTAJE DEL IVA DE LA SECUENCIA": r["iva"], "VALOR DE IVA DE LA SECUENCIA": r["val_iva"], "NÚMERO DE CHEQUE": r["base_cheque"],
             "CANTIDAD": r["cant"], "CÓDIGO DE LA BODEGA": r["bodega"]
         })
     return resultados
@@ -257,9 +258,19 @@ if archivo_clientes is not None:
                         
                         secuencia = 1
                         for item in desglose:
-                            # INICIAMOS TODAS LAS CELDAS COMPLETAMENTE VACÍAS ("")
                             fila = {col: "" for col in COLUMNAS_SIIGO}
                             
+                            # --- RESTABLECIMIENTO DE CEROS OBLIGATORIOS (CARGOS/DESCUENTOS EN 0) ---
+                            for col in [
+                                "SUCURSAL", "CÓDIGO DEL MOTIVO DE DEVOLUCIÓN", 
+                                "VALOR DEL CARGO 1 DE LA SECUENCIA", "VALOR DEL CARGO 2 DE LA SECUENCIA",
+                                "VALOR DEL DESCUENTO 1 DE LA SECUENCIA", "VALOR DEL DESCUENTO 2 DE LA SECUENCIA",
+                                "VALOR DEL DESCUENTO 3 DE LA SECUENCIA", "BASE PARA CUENTAS MARCADAS COMO RETEIVA",
+                                "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
+                                "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA", "CÓDIGO DE LA UBICACIÓN"
+                            ]:
+                                fila[col] = 0
+                                
                             fila["TIPO DE COMPROBANTE (OBLIGATORIO)"] = "F"
                             fila["CÓDIGO COMPROBANTE  (OBLIGATORIO)"] = "11" 
                             fila["NÚMERO DE DOCUMENTO"] = "" 
@@ -282,6 +293,8 @@ if archivo_clientes is not None:
                             
                             fila["COMPROBANTE ANULADO"] = "N"
                             fila["DESCRIPCIÓN DE LA SECUENCIA"] = item["DESCRIPCIÓN DE LA SECUENCIA"]
+                            
+                            # --- AQUÍ INYECTAMOS LA BASE DEL IVA EN NÚMERO DE CHEQUE ---
                             fila["NÚMERO DE CHEQUE"] = item["NÚMERO DE CHEQUE"]
                             fila["FORMA DE PAGO"] = item["FORMA DE PAGO"]
                             
@@ -306,7 +319,10 @@ if archivo_clientes is not None:
                                 fila["TIPO Y COMPROBANTE CRUCE"] = ""
                                 fila["NÚMERO DE DOCUMENTO CRUCE"] = ""
                                 
+                            # --- AQUÍ INYECTAMOS PORCENTAJE Y VALOR DE IVA EN LA LÍNEA DEL SERVICIO ---
                             fila["PORCENTAJE DEL IVA DE LA SECUENCIA"] = item["PORCENTAJE DEL IVA DE LA SECUENCIA"]
+                            fila["VALOR DE IVA DE LA SECUENCIA"] = item["VALOR DE IVA DE LA SECUENCIA"]
+                            
                             fila["SECUENCIA GRAVADA O EXCENTA"] = item["SECUENCIA GRAVADA O EXCENTA"]
                             
                             fila["LÍNEA PRODUCTO"] = item["LÍNEA PRODUCTO"]
