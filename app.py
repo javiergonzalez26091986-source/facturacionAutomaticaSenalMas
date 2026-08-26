@@ -109,14 +109,24 @@ def guardar_excel_formateado(df_datos, hoy):
         # 1. Definición de estilos
         color_azul_siigo = '#99CCFF' 
         
-        formato_titulo1 = workbook.add_format({
+        # Formato Fila 1: Alineado a la izquierda
+        formato_fila1 = workbook.add_format({
             'font_name': 'Verdana', 'font_size': 10, 'bold': True,
             'bg_color': color_azul_siigo, 'border': 1, 'align': 'left', 'valign': 'vcenter'
         })
-        formato_titulo2 = workbook.add_format({
+        
+        # Formato Fila 2: Centrado y tamaño 18
+        formato_fila2 = workbook.add_format({
             'font_name': 'Verdana', 'font_size': 18, 'bold': True,
-            'bg_color': color_azul_siigo, 'border': 1, 'align': 'left', 'valign': 'vcenter'
+            'bg_color': color_azul_siigo, 'border': 1, 'align': 'center', 'valign': 'vcenter'
         })
+        
+        # Formato Fila 3: Centrado y tamaño 10
+        formato_fila3 = workbook.add_format({
+            'font_name': 'Verdana', 'font_size': 10, 'bold': True,
+            'bg_color': color_azul_siigo, 'border': 1, 'align': 'center', 'valign': 'vcenter'
+        })
+
         formato_cabecera = workbook.add_format({
             'font_name': 'Verdana', 'font_size': 10, 'bold': True,
             'bg_color': color_azul_siigo, 'border': 1, 'font_color': 'black', 'valign': 'vcenter'
@@ -128,9 +138,9 @@ def guardar_excel_formateado(df_datos, hoy):
         # 2. Inyectar textos superiores COMBINANDO CELDAS con el fondo azul y sus bordes
         ultima_col = len(df_datos.columns) - 1 # Índice 98 para 99 columnas
         
-        worksheet.merge_range(0, 0, 0, ultima_col, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.", formato_titulo1)
-        worksheet.merge_range(1, 0, 1, ultima_col, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL", formato_titulo2)
-        worksheet.merge_range(2, 0, 2, ultima_col, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}", formato_titulo1)
+        worksheet.merge_range(0, 0, 0, ultima_col, "EMPRESA DE INTERNET Y TELEVISION SEÑAL MAS S.A.S.", formato_fila1)
+        worksheet.merge_range(1, 0, 1, ultima_col, "MODELO PARA LA IMPORTACION DE MOVIMIENTO CONTABLE - MODELO GENERAL", formato_fila2)
+        worksheet.merge_range(2, 0, 2, ultima_col, f"De :  ENE  1/{hoy.year}   A :  DIC 31/{hoy.year}", formato_fila3)
 
         # 3. Escribir las cabeceras (Fila 5)
         for col_num, column_title in enumerate(df_datos.columns):
