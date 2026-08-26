@@ -257,26 +257,9 @@ if archivo_clientes is not None:
                         
                         secuencia = 1
                         for item in desglose:
+                            # INICIAMOS TODAS LAS CELDAS COMPLETAMENTE VACÍAS ("")
                             fila = {col: "" for col in COLUMNAS_SIIGO}
                             
-                            for col in [
-                                "SUCURSAL", "CÓDIGO DEL MOTIVO DE DEVOLUCIÓN", 
-                                "VALOR DEL CARGO 1 DE LA SECUENCIA", "VALOR DEL CARGO 2 DE LA SECUENCIA",
-                                "VALOR DEL DESCUENTO 1 DE LA SECUENCIA", "VALOR DEL DESCUENTO 2 DE LA SECUENCIA",
-                                "VALOR DEL DESCUENTO 3 DE LA SECUENCIA", 
-                                "AÑO FECHA DE ORDEN DE ENTREGA", "MES FECHA DE ORDEN DE ENTREGA", "DÍA FECHA DE ORDEN DE ENTREGA",
-                                "AÑO FECHA DE ORDEN DE ENTREGA2", "MES FECHA DE ORDEN DE ENTREGA2", "DÍA FECHA DE ORDEN DE ENTREGA2",
-                                "AÑO FECHA DE ORDEN DE ENTREGA3", "MES FECHA DE ORDEN DE ENTREGA3", "DÍA FECHA DE ORDEN DE ENTREGA3",
-                                "AÑO FECHA DE ORDEN DE ENTREGA4", "MES FECHA DE ORDEN DE ENTREGA4", "DÍA FECHA DE ORDEN DE ENTREGA4",
-                                "AÑO FECHA DE ORDEN DE ENTREGA5", "MES FECHA DE ORDEN DE ENTREGA5", "DÍA FECHA DE ORDEN DE ENTREGA5",
-                                "PORCENTAJE ALIMENTOS ULTRAPROCESADOS", "VALOR ALIMENTOS ULTRAPROCESADOS", "VALOR BEBIDAS AZUCARADAS",
-                                "VALOR DE IVA DE LA SECUENCIA", "BASE PARA CUENTAS MARCADAS COMO RETEIVA", 
-                                "VALOR TOTAL IMPOCONSUMO DE LA SECUENCIA", "CÓDIGO DE LA UBICACIÓN", "CANTIDAD DOS",
-                                "CANTIDAD DE FACTOR DE CONVERSIÓN", "OPERADOR DE FACTOR DE CONVERSIÓN", "VALOR DEL FACTOR DE CONVERSIÓN",
-                                "NÚMERO DE VENCIMIENTO", "AÑO VENCIMIENTO DE DOCUMENTO CRUCE", "MES VENCIMIENTO DE DOCUMENTO CRUCE", "DÍA VENCIMIENTO DE DOCUMENTO CRUCE"
-                            ]:
-                                fila[col] = 0
-                                
                             fila["TIPO DE COMPROBANTE (OBLIGATORIO)"] = "F"
                             fila["CÓDIGO COMPROBANTE  (OBLIGATORIO)"] = "11" 
                             fila["NÚMERO DE DOCUMENTO"] = "" 
